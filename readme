@@ -1,0 +1,98 @@
+# Modular Terraform AWS Infrastructure
+
+## Project Overview
+This project uses Terraform modules to provision reusable AWS infrastructure. It includes a VPC module, an S3 module for remote state storage, IAM access control, and separate Dev and Prod environments.
+
+## Architecture
+- VPC module: creates VPC, public subnet, private subnet, Internet Gateway, and routing.
+- S3 module: provisions an S3 bucket with versioning, encryption, and public access blocking.
+- Remote backend: stores Terraform state in S3.
+- IAM: restricts access to Terraform state files and lock files.
+- Environment separation: deploys separate Dev and Prod configurations.
+
+## Project Structure
+
+```text
+modules/
+  vpc/
+  s3/
+bootstrap/
+environments/
+  dev/
+  prod/
+```
+
+## Prerequisites
+- AWS account
+- AWS CLI
+- Terraform
+- Git
+- VS Code
+
+## Setup
+
+### 1. Configure AWS credentials
+
+```bash
+aws configure
+```
+
+### 2. Create the state bucket
+
+```bash
+cd bootstrap
+terraform init
+terraform apply
+```
+
+### 3. Initialize Dev
+
+```bash
+cd ../environments/dev
+terraform init -backend-config=backend.hcl
+```
+
+### 4. Deploy Dev
+
+```bash
+terraform validate
+terraform plan
+terraform apply
+```
+
+### 5. Initialize Prod
+
+```bash
+cd ../prod
+terraform init -backend-config=backend.hcl
+```
+
+### 6. Deploy Prod
+
+```bash
+terraform validate
+terraform plan
+terraform apply
+```
+
+## Remote State Management
+Terraform state is stored in Amazon S3. Bucket versioning is enabled to help recover previous state versions. S3 native state locking is enabled using `use_lockfile`.
+
+## Environment Separation
+Dev and Prod use the same reusable VPC module but different CIDR ranges and separate remote state keys.
+
+## Outputs
+- VPC ID
+- Public subnet ID
+- Private subnet ID
+- Internet Gateway ID
+
+## Security
+- S3 bucket public access is blocked.
+- S3 bucket encryption is enabled.
+- S3 versioning is enabled.
+- IAM permissions restrict access to state files.
+- S3 state locking is enabled.
+
+## Author
+Terraform AWS Modular Infrastructure Project
